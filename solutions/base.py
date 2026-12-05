@@ -13,16 +13,14 @@ from functools import wraps
 from pathlib import Path
 from pprint import pprint
 from typing import (
-    Callable,
-    Generic,
-    TypeVar,
-    TypeVarTuple,
-    Union,
-    Unpack,
+    TYPE_CHECKING,
     cast,
     final,
     overload,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 class AoCException(Exception):
@@ -43,7 +41,7 @@ class InputTypes(Enum):
 
 
 # almost always int, but occasionally str; None is fine to disable a part
-ResultType = Union[int, str, None]
+ResultType = int | str | None
 
 
 def print_answer(i: int, ans: ResultType):
@@ -52,11 +50,10 @@ def print_answer(i: int, ans: ResultType):
         print(f"=== {ans}")
 
 
-InputType = Union[str, int, list[int], list[str], list[list[int]]]
-I = TypeVar("I", bound=InputType)
+InputType = str | int | list[int] | list[str] | list[list[int]]
 
 
-class BaseSolution(Generic[I]):
+class BaseSolution[I: InputType]:
     separator = "\n"
 
     # Solution Subclasses define these
@@ -69,7 +66,7 @@ class BaseSolution(Generic[I]):
         self.is_debugging = is_debugging
         self.use_test_data = use_test_data
 
-        self.input = cast(I, self.read_input())
+        self.input = cast("I", self.read_input())
 
     @property
     def year(self):
@@ -158,7 +155,7 @@ class BaseSolution(Generic[I]):
         result = self.solve()
         print(f"= Solutions for {self.year} Day {self.day}")
         try:
-            if result:
+            if result:  # ty: ignore[redundant-condition]
                 p1, p2 = result
                 print_answer(1, p1)
                 print_answer(2, p2)
@@ -217,23 +214,20 @@ class IntSplitSolution(BaseSolution[list[int]]):
     input_type = InputTypes.INTSPLIT
 
 
-# https://stackoverflow.com/a/65681955/1825390
-SolutionClassType = TypeVar("SolutionClassType", bound=BaseSolution)
-
-
 @overload
-def slow(
+# https://stackoverflow.com/a/65681955/1825390
+def slow[SolutionClassType: BaseSolution](
     func: Callable[[SolutionClassType], tuple[ResultType, ResultType]],
 ) -> Callable[[SolutionClassType], tuple[ResultType, ResultType]]: ...
 
 
 @overload
-def slow(
+def slow[SolutionClassType: BaseSolution](
     func: Callable[[SolutionClassType], ResultType],
 ) -> Callable[[SolutionClassType], ResultType]: ...
 
 
-def slow(func):  # type: ignore
+def slow(func):
     """
     A decorator for solution methods that blocks their execution (and returns without error)
     if the the function is manually marked as "slow". Helpful if running many solutions at once,
@@ -255,54 +249,17 @@ def slow(func):  # type: ignore
 
 # these types ensure the return type of the function matches `@answer`
 # see: https://github.com/microsoft/pyright/discussions/4317#discussioncomment-4386187
-R = TypeVar("R")  # return type generic
-Ts = TypeVarTuple("Ts")  # tuple items generic
-
-
-@overload
-def answer(  # type: ignore
-    expected: tuple[Unpack[Ts]],
-) -> Callable[
-    [Callable[[SolutionClassType], tuple[Unpack[Ts]]]],
-    Callable[[SolutionClassType], tuple[Unpack[Ts]]],
-]: ...
-
-
-@overload
-def answer(
+def answer[S: BaseSolution, R](
     expected: R,
-) -> Callable[[Callable[[SolutionClassType], R]], Callable[[SolutionClassType], R]]: ...
-
-
-def answer(
-    expected: R,
-) -> Callable[[Callable[[SolutionClassType], R]], Callable[[SolutionClassType], R]]:
-    """
-    Decorator to assert the result of the function is a certain thing.
-    This is specifically designed to be used on instance methods of BaseSolution.
-    It only throws errors when _not_ using test data.
-
-    Usage:
-    ```py
-    @answer(3)
-    def f(i):
-        return i
-
-    f(1) # throws
-    f(3) # returns 3 like normal
-    ```
-    """
-
-    def deco(func: Callable[[SolutionClassType], R]):
+) -> Callable[[Callable[[S], R]], Callable[[S], R]]:
+    def deco(func: Callable[[S], R]) -> Callable[[S], R]:
         @wraps(func)
-        # uses `self` because that's what's passed to the original solution function
-        def wrapper(self: SolutionClassType):
+        def wrapper(self: S) -> R:
             result = func(self)
-            # only assert the answer for non-test data
             if not self.use_test_data and result is not None and result != expected:
                 _, year, day, _ = self.__module__.split(".")
                 raise AoCException(
-                    f"Failed @answer assertion for {year} / {day} / {func.__name__}:\n  returned: {result}\n  expected: {expected}"
+                    f"Failed @answer assertion for {year} / {day} / {func.__name__}:\n  returned: {result}\n  expected: {expected}"  # ty: ignore[missing-attribute]
                 )
             return result
 

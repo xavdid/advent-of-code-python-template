@@ -1,6 +1,9 @@
 import re
 from datetime import date
-from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def current_puzzle_year() -> str:
@@ -16,7 +19,7 @@ def current_puzzle_year() -> str:
     return str(now.year - 1)
 
 
-def next_day(year_dir: Path) -> int:
+def last_completed_day(year_dir: Path) -> int:
     """
     Finds the day of the last completed puzzle in a given folder.
 

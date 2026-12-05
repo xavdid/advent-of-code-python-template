@@ -12,7 +12,7 @@ To use this base class for your own solutions:
 2. Create a new repo using this template ([docs](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template#creating-a-repository-from-a-template)) and clone it locally
 3. Start a new solution using `./start`
 4. Edit the newly created file at `solutions/YEAR/day_01/solution.py`
-5. Run your code answers using `./advent`
+5. Run your code answers using `./advent` (or my [universal test runner](https://github.com/xavdid/universal-test-runner))
 6. Repeat and enjoy!
 
 ## Commands
@@ -129,7 +129,7 @@ AoC input takes a number of forms, so there are a number of simple modes for inp
 ```py
 # input file is "12345"
 
-from ...base import (
+from solutions.base import (
     IntSolution,
     IntSplitSolution,
     StrSplitSolution,
@@ -155,7 +155,7 @@ You can also change the separator to change how the `SplitSolution`s work:
 ```py
 # input file is "1,2,3,4,5"
 
-from ...base import IntSplitSolution, StrSplitSolution
+from solutions.base import IntSplitSolution, StrSplitSolution
 
 for BaseClass in [StrSplitSolution, IntSplitSolution]:
 
@@ -178,7 +178,6 @@ Each AoC puzzle has two parts, so there are two functions you need to write: `pa
 Sometimes, it's easier to calculate both parts in a single function (such as if the answer is asking about two parts of a single computation). In that case, there's also a `solve()` method, which should return a 2-tuple with your answers (like `(5, 7)`). `solve` **takes precedence if present**. Feel free to delete any unused functions when you're done.
 
 ```py
-
 class Solution(TextSolution):
     def part_1(self) -> int:
         return some_computation()
@@ -217,7 +216,7 @@ class Solution(TextSolution):
 
     @answer(234)
     def part_2(self) -> int:
-        return 123 # err!
+        return 123  # err!
 ```
 
 This is helpful for ensuring your answer doesn't change when editing your code after you've solved the puzzle. It's included as a comment in the template. It's ignored when running against test input, so it's easy to verify as you go.

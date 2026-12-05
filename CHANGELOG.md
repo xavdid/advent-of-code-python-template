@@ -8,6 +8,21 @@ Below is a rough changelog of new features added, which largely follows [SemVer]
 - Minor versions add new, backwards-compatible features you may want to start using
 - Patch versions are internal functionality updates or changes to the template that won't affect compatibility with existing solutions
 
+## 5.0.0
+
+_release `2026-12-04`_
+
+Copying the changes from this "release" shouldn't be too breaking, but I did have to update some imports and type stuff that worked before, but didn't with `ty`.
+
+- Update tooling
+  - add `pyproject.toml`
+  - swap to `uv` from `pip`
+  - swap to `ty` from `pyright`
+  - modernize justfile
+  - simplify some typing for base utils (`@answer` and `@slow`)
+  - update `requires-python` to `3.14`
+  - update `ruff` config
+
 ## 4.0.3
 
 _released `2024-11-30`_
